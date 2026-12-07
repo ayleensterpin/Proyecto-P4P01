@@ -82,7 +82,10 @@ A continuación se detalla el inventario de componentes electrónicos, actuadore
 | Varios | **Piezas en PLA** | Cubiertas de ruedas y elementos estructurales/estéticos fabricados mediante impresión 3D. |
 
 ## 4. Diseño y Archivos CAD<a name="diseño_3d"></a>
-
+El diseño está inspirado en el grupo de personajes llamado *Minions* de la serie de películas *Mi Villano Favorito*, aunque se tomó como principal inspiración al *Minion Phil* que se muestra en la figura de abajo. 
+!["Phil"](./Archivos%20Cad/Phil.webp)
+<img src="Phil.webp" alt="drawing" width="50%"/> 
+**
 
 ## 5. Diagrama Eléctrico y Esquemático<a name="esquematico"></a>
 La arquitectura eléctrica y electrónica del robot autobalancín se divide en cuatro subsistemas principales: alimentación, etapa de potencia (actuadores), control de motores y adquisición de datos (sensor inercial).
