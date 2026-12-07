@@ -18,7 +18,7 @@
 2. [Objetivos](#objetivos)
 3. [Listado de Materiales](#listado_de_materiales)
 4. [Diseño y Archivos CAD](#diseño_3d)
-5. [Diagrama Eléctrico y Esquemático](#esquematico)
+5. [Diagrama Eléctrico](#esquematico)
 6. [Código](#codigo)
 7. [Manual de Armado](#manual_de_armado)
 
@@ -33,7 +33,7 @@ Metodológicamente, se desarrolló una estructura modular de dos pisos en MDF e 
 El repositorio incluye:
 
 - Modelos 3D del sistema y sus componentes.
-- Esquemáticos de conexiones eléctricas y electrónicas.
+- Diagrama de conexiones eléctricas.
 - Manual de armado y puesta en marcha.
 - Listado completo de piezas y materiales necesarios.
 
@@ -89,7 +89,8 @@ El diseño está inspirado en el grupo de personajes llamado *Minions* de la ser
 *Figura 1: Minion Phil de las películas Mi Villano Favorito.*
 
 Para llevar a cabo el diseño se utilizo MDF o *Medium Density Fibreboard* con corte láser y pinturas acrílicas. Los archivos CAD que muestran el diseño se encuentran en la carpeta [Archivos CAD](./Archivos%20CAD/).
-## 5. Diagrama Eléctrico y Esquemático<a name="esquematico"></a>
+
+## 5. Diagrama Eléctrico<a name="esquematico"></a>
 La arquitectura eléctrica y electrónica del robot autobalancín se divide en cuatro subsistemas principales: alimentación, etapa de potencia (actuadores), control de motores y adquisición de datos (sensor inercial).
 
 !["Diagrama eléctrico del proyecto."](./Electronica/diagrama.jpeg)
@@ -181,7 +182,7 @@ Antes de comenzar el ensamblaje, verificar que se cuenta con todos los component
 ---
 
 ### 7.3. Conexiones Eléctricas y Electrónicas
-*(Consultar [Diagrama Eléctrico y Esquemático](#5-diagrama-eléctrico-y-esquemático) antes de energizar).*
+*(Consultar [Diagrama Eléctrico](#5-diagrama-eléctrico-y-esquemático) antes de energizar).*
 
 | Componente | Pin / Terminal | Conexión en Arduino UNO / Sistema |
 | :--- | :--- | :--- |
