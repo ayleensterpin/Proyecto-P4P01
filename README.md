@@ -86,14 +86,14 @@ El diseño está inspirado en el grupo de personajes llamado *Minions* de la ser
 
 <img src="./Archivos CAD/Phil.webp" alt="Minion Phil" width="50%"/> 
 
-*Minion Phil de las películas Mi Villano Favorito.*
+*Figura 1: Minion Phil de las películas Mi Villano Favorito.*
 
-Para llevar a cabo el diseño se utilizo MDF o *Medium Density Fibreboard* con corte láser y pinturas acrílicas. Los archivos CAD que muestran el diseño se encuentran en la carpeta `Archivos CAD/`
+Para llevar a cabo el diseño se utilizo MDF o *Medium Density Fibreboard* con corte láser y pinturas acrílicas. Los archivos CAD que muestran el diseño se encuentran en la carpeta [Archivos CAD](./Archivos%20CAD/).
 ## 5. Diagrama Eléctrico y Esquemático<a name="esquematico"></a>
 La arquitectura eléctrica y electrónica del robot autobalancín se divide en cuatro subsistemas principales: alimentación, etapa de potencia (actuadores), control de motores y adquisición de datos (sensor inercial).
 
 !["Diagrama eléctrico del proyecto."](./Electronica/diagrama.jpeg)
-*Figura 1: Esquema de conexión del circuito.*
+*Figura 2: Esquema de conexiones del circuito.*
 ### 5.1. Sistema de alimentación
 El suministro de energía se realiza mediante un pack de baterías conectado en serie con un interruptor de encendido general, distribuyendo la potencia desde el puente H hacia el microcontrolador:
 
@@ -144,13 +144,19 @@ El sensor inercial **MPU-6050** (acelerómetro y giroscopio de 6 ejes) se comuni
 *(Los pines `XDA`, `XCL`, `AD0` e `INT` del módulo MPU-6050 no se utilizan en esta configuración).*
 
 ## 6. Código<a name="codigo"></a>
+El [código](./Código/codigo_pid_final.ino) fue programado en el software *Arduino IDE* que utiliza una versión simplificada de C y C++, también llamado *framework de Wiring*, el IDE compila el código en C++ para enviarlo al microcontrolador.
 
+El código implementa el control de equilibrio en lazo cerrado, integrando el sensor MPU-6050 por I2C y el accionamiento de los motores DC mediante PWM y pines de dirección.
+
+Al arrancar, calibra automáticamente el offset del giroscopio con 500 muestras y ejecuta un ciclo de control no bloqueante cada 10 ms (100 Hz), donde estima el ángulo de inclinación (roll) combinando giroscopio y acelerómetro mediante un filtro complementario (ALPHA = 0.98). Con esta lectura, un controlador PID paralelo con protección anti-windup, ajustado  con **Kp = 40.0, Ki = 0.0, Kd = 4.0** y **objetivo en 0.2°**, calcula la potencia saturada en el rango [-255, 255] para corregir la inclinación en ambos motores, mientras envía telemetría por puerto serie cada 100 ms (ángulo, error y PWM) sin retrasar el lazo de control. 
+
+Se sugiere continuar iteraciones para los valores del PID, dado que se podría mejorar la estabilidad del robot.
 
 ## 7. Manual de Armado<a name="manual_de_armado"></a>
 
 ### 7.1. Requisitos Previos y Herramientas
-Antes de comenzar el ensamblaje, verificar que se cuenta con todos los componentes listados en el `/listado de materiales` y las siguientes herramientas:
-* Destornillador / llaves según pernería utilizada (en particular para pernos allen M3).
+Antes de comenzar el ensamblaje, verificar que se cuenta con todos los componentes del [Listado de Materiales](#listado_de_materiales) y las siguientes herramientas:
+* Destornillador y llave de dados, para pernos allen M3.
 * Cautín, estaño y multímetro (para verificación de continuidad y medición de voltaje).
 * Cable USB-B para programación del Arduino UNO.
 * Computador con **Arduino IDE** instalado.
@@ -164,28 +170,28 @@ Antes de comenzar el ensamblaje, verificar que se cuenta con todos los component
 2. **Acoples y ruedas:** Instalar los acoples en los ejes de los motores y fijar ambas ruedas verificando que giren libremente sin rozar la estructura.
 
 #### 7.2.2. Estructura Superior y Distribución de Masas
-1. **Unión de estructuras:** Acoplar cada parte de la estructura(MDF-3mm) a las paredes laterales, mediante piezas de PLA y pernos M3(ver CAD).
-2. **Ubicación de componentes:** Montar las baterías, el driver L298N y el Arduino UNO siguiendo el diseño CAD, priorizando mantener el centro de masa centrado y lo más cercano posible al eje de las ruedas(ver CAD).
+1. **Unión de estructuras:** Acoplar cada parte de la estructura (MDF-3mm) a las paredes laterales, mediante piezas de PLA y pernos M3 ([ver CAD](./Archivos%20CAD/)).
+2. **Ubicación de componentes:** Montar las baterías, el driver L298N y el Arduino UNO siguiendo el diseño CAD, priorizando mantener el centro de masa centrado y lo más cercano posible al eje de las ruedas ([ver CAD](./Archivos%20CAD/)).
 3. **Montaje de sensores:**
    * **IMU MPU-6050:** Fijar de forma rígida, alineado con los ejes del robot (según CAD), cerca del eje de rotación/centro de masa, alejado de los motores y cables de potencia.
 4. **Interruptor maestro y estética:** Instalar el interruptor de encendido, accesible del chasis y montar los accesorios estéticos finales.
-5. **Conexiones:** Seguir esquema de conexiones.
+5. **Conexiones:** Seguir [esquema de conexiones](#5-diagrama-eléctrico-y-esquemático).
 6. **Montaje estético:** Montar tapas frontales con la temática de minion. 
 
 ---
 
 ### 7.3. Conexiones Eléctricas y Electrónicas
-*(Consultar el diagrama esquemático completo en `/diagramas` antes de energizar).*
+*(Consultar [Diagrama Eléctrico y Esquemático](#5-diagrama-eléctrico-y-esquemático) antes de energizar).*
 
 | Componente | Pin / Terminal | Conexión en Arduino UNO / Sistema |
 | :--- | :--- | :--- |
 | **Baterías** | `+V` / `GND` | Directo a bornera de potencia del **L298N** (con interruptor maestro en serie en `+V`). |
 | **Referencia** | `GND` | **GND común** entre baterías, L298N, Arduino UNO y sensores. |
-| **Driver L298N** | `IN1` – `IN4` | Pines digitales `[ej: D4, D5, D6, D7]` (control de sentido de giro). |
-| **Driver L298N** | `ENA` / `ENB` | Pines PWM `[ej: D3, D9]` (control de velocidad). |
-| **MPU-6050** | `VCC` / `GND` | `5V` (o `3.3V`) y `GND` del Arduino UNO. |
+| **Driver L298N** | `IN1` – `IN4` | Pines digitales `[~D3, D4, D7, D8]` (control de sentido de giro). |
+| **Driver L298N** | `ENA` / `ENB` | Pines PWM `[~D5, ~D6]` (control de velocidad). |
+| **MPU-6050** | `VCC` / `GND` | `5V` y `GND` del Arduino UNO. |
 | **MPU-6050** | `SDA` / `SCL` | Pines `A4` (SDA) y `A5` (SCL) — Bus I2C. |
-| **Sensores IR** | `OUT` / `VCC` / `GND` | `[Indicar pines digitales/analógicos]`, `5V` y `GND`. |
+
 
 > **Advertencia:** Alimentar los motores directamente desde las baterías al driver L298N (nunca desde el Arduino) para evitar sobrecorrientes y reinicios por ruido inductivo.
 
@@ -195,26 +201,26 @@ Antes de comenzar el ensamblaje, verificar que se cuenta con todos los component
 
 #### 7.4.1. Carga del Código
 1. Conectar el Arduino UNO al computador mediante USB (mantener el **interruptor maestro en OFF**).
-2. Abrir el archivo `[codigo_pid_final.ino]` ubicado en la carpeta `/codigo` con Arduino IDE.
-3. Verificar que estén instaladas las librerías necesarias (`Wire.h`, `[agregar otras librerías si aplican]`).
+2. Abrir el archivo [codigo_pid_final.ino](./Código/codigo_pid_final.ino) ubicado en la carpeta [codigo](./Código/) con Arduino IDE.
+3. Verificar que estén instalada las librerías `Wire.h`.
 4. Seleccionar la placa **Arduino UNO** y el puerto COM correspondiente, y subir el código.
 
 #### 7.4.2. Calibración del Sensor IMU (MPU-6050)
 1. Abrir el Monitor Serial a **9600 baudios**.
 2. Colocar el robot completamente quieto y nivelado sobre una superficie plana.
-3. Iniciar la rutina de calibración (`calibrateGyro()`) enviando una tecla + `ENTER` (o siguiendo la instrucción del programa) para calcular los *offsets* y eliminar la deriva del giroscopio.
+3. Iniciar la rutina de calibración (`calibrateGyro()`) para calcular los *offsets*.
 4. Verificar en el Monitor Serial que los ángulos (`Pitch` / `Roll`) respondan de forma estable al inclinar el robot manualmente.
 
 ---
 
 ### 7.5. Puesta en Marcha y Pruebas
 1. **Verificación previa:** Comprobar que el voltaje de las baterías esté dentro del rango nominal y que no existan cables sueltos cerca de las ruedas.
-2. **Encendido:** Colocar el robot en posición vertical sobre una superficie plana (o sobre la pista de seguimiento de línea) y pasar el interruptor maestro a **ON**.
-3. **Equilibrio PID:** Esperar `[X]` segundos a que finalice la inicialización del sensor y soltar el robot suavemente para verificar que el lazo cerrado PID estabilice el ángulo.
+2. **Encendido:** Colocar el robot en posición vertical sobre una superficie plana y pasar el interruptor maestro a **ON**.
+3. **Equilibrio PID:** Esperar a que finalice la inicialización del sensor y soltar el robot suavemente para verificar que el lazo cerrado PID estabilice el ángulo.
 
 ---
 
 ### 7.6. Solución de Problemas Comunes (Troubleshooting)
-* **El robot oscila bruscamente o cae de inmediato:** Revisar la orientación de los ejes del MPU-6050, el sentido de giro de los motores o ajustar las constantes PID (`Kp`, `Ki`, `Kd`).
-* **El Arduino se reinicia al acelerar los motores:** Verificar que la alimentación de potencia vaya directo al L298N, que el `GND` sea común y que las baterías tengan carga suficiente.
+* **El robot oscila bruscamente o cae de inmediato:** Revisar la orientación de los ejes del MPU-6050, el sentido de giro de los motores o ajustar las constantes PID (**Kp, Ki, Kd**).
+* **El Arduino se reinicia al acelerar los motores:** Verificar que la alimentación de potencia vaya directo al L298N, que el `GND` sea común, que las baterías tengan carga suficiente y que los cables se encuentren en buen estado, esto se puede hacer midiendo continuidad o al mover los cables mientras se encuentra encendido el robot.
 * **No hay lectura del MPU-6050:** Revisar continuidad en los cables `SDA` (A4) y `SCL` (A5) y confirmar la dirección I2C (`0x68`).
